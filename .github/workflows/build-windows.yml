@@ -1,0 +1,25 @@
+name: Build Windows Installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Electron
+        working-directory: windows
+        run: npm install --save-dev electron@33 electron-builder@25
+      - name: Build NSIS installer
+        working-directory: windows
+        run: npx electron-builder --win nsis:x64
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.8
+          name: Shoe Shop Demo 2.8
+          files: windows/dist/ShoeShopDemoSetup.exe
