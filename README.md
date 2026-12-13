@@ -7,6 +7,9 @@ A demo of shoe shop management software for shoe businesses, available for **And
 - **Android:** [ShoeShopDemo.apk](https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/ShoeShopDemo.apk) — download and install (allow install from browser if asked).
 - **Windows / PC:** [ShoeShopDemoWindows.zip](https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/ShoeShopDemoWindows.zip) — extract the ZIP and double-click `ShoeShopDemo.html`. It opens in Chrome/Edge, no installation needed.
 
+
+> **Your data is yours:** each person's demo data stays separate on their own device/browser — changes you make are not visible to anyone else. The demo works offline after download; only the update check needs internet.
+
 ## Demo login
 
 - Username: `demo`
