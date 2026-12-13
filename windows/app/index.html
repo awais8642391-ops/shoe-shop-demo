@@ -128,9 +128,12 @@ header{padding:10px 12px;z-index:40}.topbar{display:flex;align-items:center;gap:
 .drawer-head{display:flex;align-items:flex-start;gap:10px;padding:2px 2px 16px;border-bottom:1px solid rgba(255,255,255,.14)}.drawer-shop{flex:1;min-width:0}.drawer-shop b{font-size:20px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.drawer-close{width:40px;height:40px;flex:0 0 40px;padding:0;border-radius:50%;background:#2a2a30;font-size:20px}.drawer-nav{display:flex;flex-direction:column;gap:7px;padding:16px 0;overflow-y:auto}.drawer-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;padding:14px 13px;border-radius:13px;font-size:16px}.drawer-item .dic{width:28px;text-align:center;font-size:20px}.drawer-item .dlock{margin-left:auto}.drawer-item.on{background:#fff;color:#8b0020;box-shadow:0 7px 20px rgba(255,255,255,.22)}.drawer-item:active{background:#3a3a42}.drawer-item.on:active{background:#fff}.drawer-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}.drawer-logout{width:100%;display:flex;align-items:center;gap:12px;background:#3a0a14;border:1px solid #7f1d2d;padding:14px 13px;border-radius:13px;font-size:16px;text-align:left}.drawer-logout .dic{width:28px;text-align:center;font-size:20px}
 body.menu-open{overflow:hidden}.searchbox{top:82px}
 @media print{#menuDrawer,#menuScrim{display:none!important}}
-#updateBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:95;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-radius:14px;padding:13px 14px;display:none;align-items:center;gap:10px;box-shadow:0 12px 32px rgba(22,163,74,.5);animation:rise .35s ease both}
-#updateBar b{flex:1;font-size:15px;line-height:1.35}#updateBar a{background:#fff;color:#14532d;text-decoration:none;font-weight:900;padding:10px 13px;border-radius:10px;white-space:nowrap}
-#updateBar button{background:rgba(0,0,0,.25);padding:9px 11px;border-radius:10px}
+#updateModal{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:22px}
+#updateModal .box{background:#1d1d22;border:1px solid #444;border-radius:20px;padding:28px 22px;width:min(92vw,380px);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6);animation:rise .35s ease both}
+#updateModal h2{margin:0 0 22px;font-size:24px}
+#updateModal a{display:block;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;text-decoration:none;font-weight:900;padding:15px;border-radius:12px;margin-bottom:12px}
+#updateModal button{width:100%;padding:14px;background:#2a2a30}
+.claim-calc{background:#10251a;border:1px solid #166534;border-radius:12px;padding:12px;margin:10px 0;line-height:1.65}
 </style><script>window.__SHOE_WINDOWS__=true;</script></head><body>
 <div id="splash"><div class="logo">👟</div><h1>Shoe Shop Demo</h1><div class="spinner"></div><div class="muted">Loading your shop…</div></div>
 <div id="loader"><div class="box"><div class="spinner"></div><b id="loaderTxt">Please wait…</b></div></div>
@@ -142,7 +145,7 @@ body.menu-open{overflow:hidden}.searchbox{top:82px}
 <div id="modal"><div class="box modal-anim"><h2 style="margin-top:0">🔒 Owner Password</h2><p class="muted">Demo owner password: <b>password</b></p><input id="ownerPw" type="password" placeholder="Owner password" onkeydown="if(event.key==='Enter')unlockOwner()"><div id="ownerErr" class="err"></div><button style="width:100%" onclick="unlockOwner()">Unlock</button><br><br><button class="alt" style="width:100%" onclick="closeModal()">Cancel</button></div></div>
 <div id="confirmModal"><div class="box modal-anim"><h2 id="cfTitle" style="margin-top:0">Are you sure?</h2><p class="muted" id="cfMsg"></p><button style="width:100%" onclick="confirmYes()">Yes, Confirm</button><br><br><button class="alt" style="width:100%" onclick="closeConfirm()">Cancel</button></div></div>
 <div id="demoModal"><div class="box modal-anim"><div style="font-size:42px">👟</div><h2>Demo Application</h2><p>This is only a demo application. Contact the developer to get complete software for your shop.</p><a class="wa" href="https://wa.me/923186281054?text=Assalamualaikum%2C%20I%20tried%20your%20Shoe%20Shop%20Demo%20software%20and%20I%20want%20details%20about%20the%20complete%20software%20for%20my%20business." target="_blank">💬 WhatsApp the Developer</a><br><button class="alt" style="width:100%" onclick="closeDemo()">Close</button><div id="demoExtra"></div></div></div>
-<div id="updateBar"><b id="updateTxt">Update available</b><a id="updateLink" href="#" target="_blank">Download</a><button onclick="document.getElementById('updateBar').style.display='none'" aria-label="Dismiss update">✕</button></div><div id="toast"></div>
+<div id="updateModal"><div class="box"><h2>New update available</h2><a id="updateLink" href="#" target="_blank">Download</a><button onclick="document.getElementById('updateModal').style.display='none'">Later</button></div></div><div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
 const money=n=>'Rs '+Math.round(n).toLocaleString('en-PK');
@@ -309,7 +312,8 @@ function render(){save();updateOwnerFab();updateMenu();
  if(view==='sell'||view==='products')updateList();if(view==='settings')prevReceipt();if(view==='printer')initPrinter();
 }
 
-function claimReceiptText(cr){return `${db.settings.logo||'👟'} ${db.settings.name}\n${db.settings.address}\n${db.settings.phone}\n==========================\nRETURN / CLAIM RECEIPT\nClaim Receipt #CR-${cr.id}\n${new Date(cr.date).toLocaleString()}\nOriginal Receipt: #${cr.saleId}\nCustomer: ${cr.customer||'-'}\n--------------------------\n${(cr.items||[]).map(i=>`${i.name}\n Size ${i.size} ${i.colour} x${i.qty}  ${money(i.price*i.qty)}`).join('\n')}\n--------------------------\nReason: ${cr.reason}\nOutcome: ${cr.outcome}\nCondition: ${cr.cond||'-'}\nAMOUNT: ${money(cr.amount||0)}${cr.outcome==='Refund'?' (Refund to customer)':cr.outcome==='Exchange'?' (Exchange)':' (Repair)'}\n==========================\n${db.settings.footer||'Thank you!'}`}
+function claimReceiptText(cr){let extra='';if(cr.outcome==='Refund'){let val=cr.itemsValue!=null?cr.itemsValue:(cr.items||[]).reduce((a,i)=>a+i.price*i.qty,0);let ded=cr.deduction!=null?cr.deduction:Math.round(val*0.10);extra='Returned value: '+money(val)+'\n10% deduction: -'+money(ded)+'\nREFUND TO CUSTOMER (90%): '+money(cr.amount||0)}else if(cr.outcome==='Exchange'&&cr.replacement){let r=cr.replacement;extra='Exchange credit (returned value): '+money(cr.itemsValue||0)+'\nReplacement: '+r.name+'\n Size '+r.size+' '+r.colour+' x'+r.qty+'  '+money(r.price*r.qty)+'\n'+(cr.customerPays>0?'CUSTOMER PAYS DIFFERENCE: '+money(cr.customerPays):cr.refundDifference>0?'REFUND DIFFERENCE TO CUSTOMER: '+money(cr.refundDifference):'No difference to pay')}else extra='AMOUNT: '+money(cr.amount||0)+(cr.outcome==='Repair'?' (Repair)':'');
+return `${db.settings.logo||'👟'} ${db.settings.name}\n${db.settings.address}\n${db.settings.phone}\n==========================\nRETURN / CLAIM RECEIPT\nClaim Receipt #CR-${cr.id}\n${new Date(cr.date).toLocaleString()}\nOriginal Receipt: #${cr.saleId}\nCustomer: ${cr.customer||'-'}\n--------------------------\n${(cr.items||[]).map(i=>`${i.name}\n Size ${i.size} ${i.colour} x${i.qty}  ${money(i.price*i.qty)}`).join('\n')}\n--------------------------\nReason: ${cr.reason}\nOutcome: ${cr.outcome}\nCondition: ${cr.cond||'-'}\n${extra}\n==========================\n${db.settings.footer||'Thank you!'}`}
 
 function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function parseDateKey(v){let a=String(v||'').split('-').map(Number);if(a.length!==3||a.some(isNaN))return null;let d=new Date(a[0],a[1]-1,a[2]);return dateKey(d)===v?d:null}
@@ -371,24 +375,28 @@ function claimFormHtml(){let cs=db.sales.find(x=>x.id===claimSale);
  return `<h2>Return / Claim</h2><div class="card">
  <div class="muted">Original Receipt #${cs.id} • ${esc(cs.customer||'')} • ${money(cs.total)} • ${esc(cs.pay)}</div>
  <p><b>Step 1:</b> Enter how many pairs are being returned.</p>
- ${rows.map(r=>`<div class="claim-item"><div style="flex:1"><b>${esc(r.i.name)}</b><div class="muted">Size ${r.i.size} ${esc(r.i.colour)} • Sold ${r.i.qty} • Still returnable ${r.left} • ${money(r.i.price)} each</div></div><label class="muted">Return qty</label><input id="claimQty${r.x}" type="number" min="0" max="${r.left}" value="${r.left}" ${r.left?'':'disabled'}></div>`).join('')}
+ ${rows.map(r=>`<div class="claim-item"><div style="flex:1"><b>${esc(r.i.name)}</b><div class="muted">Size ${r.i.size} ${esc(r.i.colour)} • Sold ${r.i.qty} • Still returnable ${r.left} • ${money(r.i.price)} each</div></div><label class="muted">Return qty</label><input id="claimQty${r.x}" type="number" min="0" max="${r.left}" value="${r.left}" onchange="claimAmountDefault()" oninput="claimAmountDefault()" ${r.left?'':'disabled'}></div>`).join('')}
  ${anyLeft?'':'<div class="err">All items from this sale have already been returned. A new return cannot be made.</div>'}
  ${existing.length?'<div class="muted">Existing claim receipt(s): '+existing.map(c=>'#CR-'+c.id+' ('+esc(c.outcome)+')').join(', ')+'</div>':''}
  <p><b>Step 2:</b> Reason and outcome.</p>
  <label>Reason</label><select id="reason"><option>Wrong size</option><option>Torn</option><option>Broken / damaged</option><option>Stitching defect</option><option>Colour difference</option><option>Sole problem</option><option>Customer changed mind</option><option>Other</option></select>
  <label>Outcome</label><select id="outcome" onchange="claimAmountDefault()"><option>Exchange</option><option>Refund</option><option>Repair</option></select>
  <label>Condition of returned pair</label><select id="cond"><option>Good — back to stock</option><option>Damaged — not for sale</option></select>
- <div class="muted">Exchange/Refund: a good pair goes back to stock; a damaged pair goes to damaged stock. Repair: stock does not change. For an exchange, give the replacement pair through a new sale so its stock is deducted.</div>
+ <div class="muted">Refund: 10% is deducted and 90% is refunded. Exchange: selecting a replacement product is required; if its price is higher, the customer pays the difference. A good returned pair goes back to stock; a damaged pair goes to damaged stock. Repair: stock does not change.</div>
+ <div id="replacementWrap"><p><b>Replacement product (required for Exchange):</b></p><label>Brand — Category • Size • Colour</label><select id="replacement" onchange="claimAmountDefault()"><option value="">Select replacement product</option>${replacementOptions(cs)}</select><label>Replacement qty</label><input id="replacementQty" type="number" min="1" value="1" onchange="claimAmountDefault()" oninput="claimAmountDefault()"></div>
  <p><b>Step 3:</b> Amount.</p>
- <label id="claimAmountLabel">Amount Rs (extra charged / difference, 0 if none)</label><input id="claimAmount" type="number" min="0" value="0">
+ <div id="claimCalc" class="claim-calc"></div><label id="claimAmountLabel">Amount Rs</label><input id="claimAmount" type="number" min="0" value="0">
  <div id="claimErr" class="err"></div>
  <button class="btn-proceed" style="width:100%;padding:16px;font-size:16px" ${anyLeft?'':'disabled'} onclick="saveClaim()">Save & Make Separate Claim Receipt</button><br><br>
  <button class="alt" style="width:100%" onclick="go('history')">Cancel — Back to History</button></div>`}
 function claimSelectedItems(){let s=db.sales.find(x=>x.id===claimSale);if(!s)return[];return s.items.map((i,x)=>{let q=Math.max(0,Math.floor(+((document.getElementById('claimQty'+x)||{}).value)||0));let left=Math.max(0,i.qty-returnedQty(s,i));return Object.assign({},i,{qty:Math.min(q,left),maxQty:left})}).filter(i=>i.qty>0)}
-function claimAmountDefault(){let o=$('outcome'),a=$('claimAmount'),l=$('claimAmountLabel');if(!o||!a)return;let items=claimSelectedItems();let val=items.reduce((x,i)=>x+i.price*i.qty,0);
- if(o.value==='Refund'){a.value=val;if(l)l.textContent='Refund amount Rs (paid back to customer)'}
- else if(o.value==='Repair'){a.value=0;if(l)l.textContent='Repair charge Rs (0 if free)'}
- else{a.value=0;if(l)l.textContent='Amount Rs (extra charged / difference, 0 if none)'}}
+function replacementOptions(cs){let opts=[];db.products.forEach(p=>{(p.vars||[]).forEach(v=>{let returnedSame=(cs.items||[]).some(i=>i.pid===p.id&&String(i.size)===String(v.size)&&i.colour===v.colour);if(v.stock>0||returnedSame)opts.push(`<option value="${p.id}|${esc(v.size)}|${esc(v.colour)}">${esc(p.brand||p.name)} — ${esc(p.cat||'')} • ${esc(p.audience||'')} • Size ${esc(v.size)} • ${esc(v.colour)} • ${money(varPrice(p,v))} • Stock ${v.stock}</option>`)})});return opts.join('')}
+function claimReplacement(){let el=$('replacement');if(!el||!el.value)return null;let a=el.value.split('|');let p=db.products.find(x=>String(x.id)===a[0]);if(!p)return null;let v=(p.vars||[]).find(x=>String(x.size)===a[1]&&x.colour===a[2]);if(!v)return null;let qty=Math.max(0,Math.floor(+($('replacementQty')||{}).value)||0);return {pid:p.id,name:(p.brand||p.name)+' — '+(p.cat||''),brand:p.brand||p.name,cat:p.cat||'',audience:p.audience||'',size:v.size,colour:v.colour,price:varPrice(p,v),qty,stock:v.stock}}
+function claimCalcData(){let items=claimSelectedItems();let val=items.reduce((x,i)=>x+i.price*i.qty,0);let deduction=Math.round(val*0.10);let refund=Math.max(0,val-deduction);let repl=claimReplacement();let replTotal=repl?repl.price*repl.qty:0;let diff=replTotal-val;return {items,val,deduction,refund,repl,replTotal,diff,customerPays:Math.max(0,diff),refundDifference:Math.max(0,-diff)}}
+function claimAmountDefault(){let o=$('outcome'),a=$('claimAmount'),l=$('claimAmountLabel'),calc=$('claimCalc'),wrap=$('replacementWrap');if(!o||!a)return;let d=claimCalcData();if(wrap)wrap.style.display=o.value==='Exchange'?'block':'none';
+ if(o.value==='Refund'){a.value=d.refund;a.readOnly=true;if(l)l.textContent='Refund amount Rs (90% after 10% deduction)';if(calc)calc.innerHTML='Returned value: <b>'+money(d.val)+'</b><br>10% deduction: <b>-'+money(d.deduction)+'</b><br>Refund to customer (90%): <b>'+money(d.refund)+'</b>'}
+ else if(o.value==='Repair'){a.readOnly=false;if(l)l.textContent='Repair charge Rs (0 if free)';if(calc)calc.innerHTML='Returned value: <b>'+money(d.val)+'</b><br>Repair: stock does not change.'}
+ else{a.value=d.customerPays;a.readOnly=true;if(l)l.textContent=d.refundDifference>0?'Refund difference to customer Rs':'Customer pays difference Rs';if(d.refundDifference>0)a.value=d.refundDifference;if(calc)calc.innerHTML='Exchange credit (returned value): <b>'+money(d.val)+'</b><br>'+(d.repl?'Replacement: <b>'+esc(d.repl.name)+' • Size '+esc(d.repl.size)+' '+esc(d.repl.colour)+' × '+d.repl.qty+' = '+money(d.replTotal)+'</b><br>'+(d.customerPays>0?'Customer pays difference: <b>'+money(d.customerPays)+'</b>':d.refundDifference>0?'Replacement is cheaper — refund difference to customer: <b>'+money(d.refundDifference)+'</b>':'No difference to pay.'):'<b>Select a replacement product.</b>')}}
 function viewClaimReceipt(id){lastClaimId=id;view='claimReceipt';render();window.scrollTo(0,0)}
 function doneClaim(id){histPeriod='all';histType='claims';histQ='';selectedReceipt='c'+id;view='history';render();window.scrollTo(0,0)}
 function printClaimReceipt(){demoPro('<br><button style="width:100%" onclick="closeDemo();try{window.print()}catch(e){}">Continue Demo Print</button>')}
@@ -446,7 +454,7 @@ function removeSel(pid,vi){let p=db.products.find(x=>x.id===pid);if(!p)return;le
 function qty(x,d){bill[x].qty+=d;if(bill[x].qty<1)bill.splice(x,1);render()}
 function discAmount(sub){let d=Math.max(0,+$('disc').value||0);return $('disctype')&&$('disctype').value==='pct'?Math.round(sub*Math.min(100,d)/100):Math.min(sub,d)}
 function updTotal(){let sub=bill.reduce((a,i)=>a+i.price*i.qty,0);$('tot').textContent=money(Math.max(0,sub-discAmount(sub)))}
-function receiptText(s){return `${db.settings.logo||'👟'} ${db.settings.name}\n${db.settings.address}\n${db.settings.phone}\n--------------------------\nReceipt #${s.id}\n${new Date(s.date).toLocaleString()}\nCustomer: ${s.customer||'-'}\n--------------------------\n${s.items.map(i=>`${i.name}\n Size ${i.size} ${i.colour} x${i.qty}  ${money(i.price*i.qty)}`).join('\n')}\n--------------------------\nDiscount: ${money(s.discount)}\nTOTAL: ${money(s.total)}\nPayment: ${s.pay}${s.note?'\nNote: '+s.note:''}\n${db.settings.footer||'Thank you!'}`}
+function receiptText(s){return `${db.settings.logo||'👟'} ${db.settings.name}\n${db.settings.address}\n${db.settings.phone}\n--------------------------\nReceipt #${s.id}\n${new Date(s.date).toLocaleString()}\nCustomer: ${s.customer||'-'}\n--------------------------\n${s.items.map(i=>`${i.name}\n Size ${i.size} ${i.colour} x${i.qty}  ${money(i.price*i.qty)}`).join('\n')}\n--------------------------\nDiscount: ${money(s.discount)}\nTOTAL: ${money(s.total)}\nPayment: ${s.pay}${s.note?'\nNote: '+s.note:''}\nNOTE: On return, refund will be paid after 10% deduction (10% less refund).\n${db.settings.footer||'Thank you!'}`}
 function complete(){if(!bill.length)return;let cn=($('cust')||{}).value||'';if(!cn.trim()){toast('Customer name is required');if($('cust')){$('cust').focus();$('cust').style.borderColor='#ef4444'}return}showLoader('Generating receipt…',520,completeNow)}function completeNow(){if(!bill.length)return;let sub=bill.reduce((a,i)=>a+i.price*i.qty,0),disc=discAmount(sub),total=Math.max(0,sub-disc);
  bill.forEach(i=>{let p=db.products.find(x=>x.id===i.pid),v=p&&p.vars.find(v=>v.size===i.size&&v.colour===i.colour);if(v){v.everStocked=true;v.stock=Math.max(0,v.stock-i.qty)}});
  let cost=bill.reduce((a,i)=>{let pr=db.products.find(x=>x.id===i.pid),v=pr&&pr.vars.find(v=>v.size===i.size&&v.colour===i.colour);return a+((i.cost!=null?i.cost:varCost(pr,v))||0)*i.qty},0);
@@ -458,22 +466,26 @@ function printReceipt(){demoPro('<br><button style="width:100%" onclick="closeDe
 function cancelReceipt(){askConfirm('Cancel this sale?','The sale will be cancelled and stock will be returned.',()=>{let s=db.sales.find(x=>x.id===lastSaleId);if(s){s.items.forEach(i=>{let p=db.products.find(x=>x.id===i.pid),v=p&&p.vars.find(v=>v.size===i.size&&v.colour===i.colour);if(v){v.everStocked=true;v.stock+=i.qty}});db.sales=db.sales.filter(x=>x.id!==s.id)}bill=[];lastReceipt=null;lastSaleId=null;receiptFromHistory=false;save();view='sell';render();toast('Sale cancelled, stock returned')})}
 function selectReceipt(id){selectedReceipt=(selectedReceipt===id?null:id);render()}
 function reprint(id){let s=db.sales.find(s=>s.id===id);if(!s)return;lastReceipt=receiptText(s);lastSaleId=s.id;receiptFromHistory=true;view='receipt';render();window.scrollTo(0,0)}
-function claim(id){claimSale=id;view='claim';render();window.scrollTo(0,0)}
+function claim(id){claimSale=id;view='claim';render();claimAmountDefault();window.scrollTo(0,0)}
 function saveClaim(){let s=db.sales.find(x=>x.id===claimSale);if(!s)return go('history');s.claims=s.claims||[];
  let err=m=>{if($('claimErr'))$('claimErr').textContent=m;toast(m)};
  let items=claimSelectedItems();
  if(!items.length)return err('Please enter return quantity for at least one item.');
  let reason=$('reason').value,outcome=$('outcome').value,cond=$('cond').value;
- let amount=+$('claimAmount').value;
- if(isNaN(amount)||amount<0)return err('Please enter a valid amount.');
- let itemsValue=items.reduce((a,i)=>a+i.price*i.qty,0);
- if(outcome==='Refund'&&amount<=0)return err('Refund amount must be more than 0.');
- if(outcome==='Refund'&&amount>s.total)return err('Refund cannot be more than the original sale total ('+money(s.total)+').');
+ let d=claimCalcData();let amount=0,replacement=null;
+ if(outcome==='Refund'){amount=d.refund;if(amount<=0)return err('Refund amount must be more than 0.')}
+ else if(outcome==='Exchange'){replacement=d.repl;if(!replacement||replacement.qty<1)return err('Please select a replacement product and quantity for exchange.');
+  let returnedSame=cond.startsWith('Good')?items.filter(i=>i.pid===replacement.pid&&String(i.size)===String(replacement.size)&&i.colour===replacement.colour).reduce((a,i)=>a+i.qty,0):0;
+  if(replacement.qty>replacement.stock+returnedSame)return err('Replacement stock is only '+replacement.stock+' for this size/colour.');
+  amount=d.diff}
+ else{amount=+$('claimAmount').value;if(isNaN(amount)||amount<0)return err('Please enter a valid repair amount.')}
  let cleanItems=items.map(i=>({pid:i.pid,name:i.name,size:i.size,colour:i.colour,price:i.price,qty:i.qty}));
- let cr={id:db.nextClaim++,date:new Date().toISOString(),saleId:s.id,customer:s.customer||'',items:cleanItems,reason,outcome,cond:outcome==='Repair'?'Repair — stock unchanged':cond,amount};
+ let cleanRepl=replacement?{pid:replacement.pid,name:replacement.name,brand:replacement.brand,cat:replacement.cat,audience:replacement.audience,size:replacement.size,colour:replacement.colour,price:replacement.price,qty:replacement.qty}:null;
+ let cr={id:db.nextClaim++,date:new Date().toISOString(),saleId:s.id,customer:s.customer||'',items:cleanItems,reason,outcome,cond:outcome==='Repair'?'Repair — stock unchanged':cond,amount,itemsValue:d.val,deduction:outcome==='Refund'?d.deduction:0,refundAmount:outcome==='Refund'?d.refund:0,replacement:cleanRepl,replacementTotal:outcome==='Exchange'?d.replTotal:0,customerPays:outcome==='Exchange'?d.customerPays:0,refundDifference:outcome==='Exchange'?d.refundDifference:0};
  db.claimReceipts=db.claimReceipts||[];db.claimReceipts.push(cr);
  s.claims.push({claimId:cr.id,reason,outcome,cond:cr.cond,amount,date:cr.date});
- if(outcome!=='Repair'){cleanItems.forEach(i=>{let p=db.products.find(x=>x.id===i.pid),v=p&&p.vars.find(v=>v.size===i.size&&v.colour===i.colour);if(!v)return;v.everStocked=true;if(cond.startsWith('Good'))v.stock+=i.qty;else v.damaged=(v.damaged||0)+i.qty})}
+ if(outcome!=='Repair'){cleanItems.forEach(i=>{let p=db.products.find(x=>x.id===i.pid),v=p&&p.vars.find(v=>String(v.size)===String(i.size)&&v.colour===i.colour);if(!v)return;v.everStocked=true;if(cond.startsWith('Good'))v.stock+=i.qty;else v.damaged=(v.damaged||0)+i.qty});
+  if(cleanRepl){let p=db.products.find(x=>x.id===cleanRepl.pid),v=p&&p.vars.find(v=>String(v.size)===String(cleanRepl.size)&&v.colour===cleanRepl.colour);if(v){v.everStocked=true;v.stock=Math.max(0,v.stock-cleanRepl.qty)}}}
  save();lastClaimId=cr.id;view='claimReceipt';render();window.scrollTo(0,0);toast('Claim receipt #CR-'+cr.id+' created ✓')}
 function stock(pid,vi,d){let v=db.products.find(p=>p.id===pid).vars[vi];v.stock=Math.max(0,v.stock+d);if(v.stock>0)v.everStocked=true;save();updateList()}
 function addProduct(){let n=$('np').value.trim();if(!n)return toast('Enter shoe brand');
@@ -654,7 +666,7 @@ setTimeout(()=>$('splash').classList.add('hide'),850);
 
 dailyRefresh();render();
 // In-app update check (demo): reads version.json from the public GitHub repo
-const APP_VERSION='2.8',APP_VERSION_CODE=18;
-function checkForUpdate(){try{fetch('https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(!v)return;let newer=(v.versionCode&&v.versionCode>APP_VERSION_CODE)||(!v.versionCode&&v.version&&v.version!==APP_VERSION);if(newer){$('updateTxt').textContent='⬆ Update available: version '+v.version+(v.notes?' — '+v.notes:'');$('updateLink').href=(window.__SHOE_WINDOWS__?(v.windows||v.apk):v.apk)||'https://github.com/awais8642391-ops/shoe-shop-demo';$('updateBar').style.display='flex'}}).catch(()=>{})}catch(e){}}
+const APP_VERSION='2.9',APP_VERSION_CODE=19;
+function checkForUpdate(){try{fetch('https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(!v)return;let newer=(v.versionCode&&v.versionCode>APP_VERSION_CODE)||(!v.versionCode&&v.version&&v.version!==APP_VERSION);if(newer){$('updateLink').href=(window.__SHOE_WINDOWS__?(v.windows||v.apk):v.apk)||'https://github.com/awais8642391-ops/shoe-shop-demo';$('updateModal').style.display='flex'}}).catch(()=>{})}catch(e){}}
 setTimeout(checkForUpdate,1600);
 </script></body></html>
