@@ -1,7 +1,7 @@
 {
-  "version": "2.7",
-  "versionCode": 17,
+  "version": "2.8",
+  "versionCode": 18,
   "apk": "https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/ShoeShopDemo.apk",
-  "windows": "https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/ShoeShopDemoWindows.zip",
-  "notes": "Shoe Shop Demo with in-app update check"
+  "windows": "https://github.com/awais8642391-ops/shoe-shop-demo/releases/download/v2.8/ShoeShopDemoSetup.exe",
+  "notes": "Magnet developer button, stay logged in, Windows installer"
 }
