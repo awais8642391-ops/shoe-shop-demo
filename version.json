@@ -1,0 +1,7 @@
+{
+  "version": "2.7",
+  "versionCode": 17,
+  "apk": "https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/ShoeShopDemo.apk",
+  "windows": "https://raw.githubusercontent.com/awais8642391-ops/shoe-shop-demo/main/ShoeShopDemoWindows.zip",
+  "notes": "Shoe Shop Demo with in-app update check"
+}
