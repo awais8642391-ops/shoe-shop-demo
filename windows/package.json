@@ -1,6 +1,6 @@
 {
   "name": "shoe-shop-demo",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Shoe Shop Software Demo for Windows",
   "main": "app/main.js",
   "author": "Muhammad Awais Ahmad",
