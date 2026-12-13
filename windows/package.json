@@ -1,0 +1,42 @@
+{
+  "name": "shoe-shop-demo",
+  "version": "2.8.0",
+  "description": "Shoe Shop Software Demo for Windows",
+  "main": "app/main.js",
+  "author": "Muhammad Awais Ahmad",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dist": "electron-builder --win nsis:x64"
+  },
+  "build": {
+    "appId": "com.smartories.shoeshop.demo",
+    "productName": "Shoe Shop Demo",
+    "files": [
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/icon.ico",
+      "artifactName": "ShoeShopDemoSetup.exe",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Shoe Shop Demo"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}
